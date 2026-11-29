@@ -18,6 +18,8 @@ from listening.receipts import query_listening
 from listening.replay import find_replay_orders
 from player.advance_requests import bind_advance_request, read_advance_result
 from player.earphones import attach_earphone, detach_earphone
+from player.play_evidence import record_connection_coverage
+from player.play_log import read_current_performance
 from player.sample_clock import validate_step_count
 from player.transport import PlaybackReplyLost, advance_playback
 from room.bootstrap import initialize_workday_store, open_store
@@ -128,6 +130,8 @@ def dispatch_request(db, path: str, body: dict, *, cut: str | None = None) -> tu
                 order, created = join_listening(db, **body)
                 if created:
                     attach_earphone(db, order.room_id, order.seat_id, order.order_id)
+                    record_connection_coverage(db, order.room_id, order.order_id,
+                                               read_current_performance(db, order.room_id))
                 return 200, query_listening(db, order.room_id, order.order_id)
         case '/leave':
             with db:

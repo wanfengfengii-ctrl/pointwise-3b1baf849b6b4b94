@@ -2,7 +2,7 @@ from dataclasses import asdict, dataclass
 
 from player.advance_requests import AdvanceRequest, read_advance_result, store_advance_result
 from player.earphones import read_connections
-from player.play_evidence import commit_finished_evidence
+from player.play_evidence import commit_finished_evidence, record_play_start_coverage
 from player.play_log import allocate_performance, finish_performance, read_current_performance, write_output_span
 from player.sample_clock import step_samples
 from room.opening import require_open_room
@@ -37,6 +37,7 @@ def advance_playback(db, request: AdvanceRequest, start_orders: set[str], cut: s
         connections = read_connections(db, room_id)
         if play is None and any(connection.order_id in start_orders for connection in connections):
             play = allocate_performance(db, room_id, clip.clip_id, len(clip.samples))
+            record_play_start_coverage(db, play, connections)
         if play is None:
             result = AdvanceResult(request.request_id, 'idle', None, None, None, False, [])
         else:
